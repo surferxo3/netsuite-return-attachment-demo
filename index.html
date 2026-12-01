@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="An interactive simulation of a missing return attachment across a mobile upload, a browser record and an MCP lookup.">
+  <title>Trace a missing NetSuite return photo</title>
+  <style>
+    :root {color-scheme: light; --ink:#172731; --muted:#425766; --accent:#00544f; --surface:#fff; --line:#bfced4; --screen:#edf3f3}
+    *,*::before,*::after {box-sizing:border-box}
+    [hidden] {display:none!important}
+    body {margin:0; color:var(--ink); background:var(--screen); font:1rem/1.55 system-ui,sans-serif}
+    main {max-width:74rem; margin:0 auto; padding:clamp(1rem,4vw,3rem)}
+    h1,h2,h3 {margin:0; line-height:1.18; letter-spacing:-.025em}
+    h1 {font-size:clamp(1.95rem,4.55vw,3.25rem)}
+    h2 {font-size:1.24rem}
+    h3 {font-size:1rem}
+    p {margin:.45rem 0 0}
+    header>p,.instructions {max-width:65ch; color:var(--muted)}
+    section,.extra {min-width:0; background:var(--surface); border:1px solid var(--line); border-radius:.75rem; padding:1rem}
+    #guide {border-top:4px solid var(--accent); margin:1.25rem 0 1rem; padding:clamp(1rem,2.4vw,1.55rem)}
+    .progress {font-size:.85rem; font-weight:700; color:var(--muted); margin:0 0 .35rem}
+    .layout {display:grid; grid-template-columns:minmax(0,1.05fr) repeat(2,minmax(0,1fr)); gap:.75rem; align-items:start}
+    .layout h2 {margin-bottom:.75rem}
+    dl {display:grid; grid-template-columns:minmax(5.8rem,1fr) minmax(0,1fr); gap:.4rem .55rem; margin:0}
+    dt,.checked-id,figcaption {color:var(--muted)}
+    dd {margin:0; overflow-wrap:anywhere}
+    .data-value {font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.91rem}
+    .observation {font-weight:700}
+    .hint {font-size:.92rem; color:var(--muted)}
+    figure {margin:.75rem 0 0}
+    figure img {display:block; width:min(100%,13rem); height:auto; border-radius:.4rem}
+    figcaption {margin-top:.25rem; font-size:.85rem}
+    .extra {margin-top:1rem}
+    summary {color:var(--accent); font-weight:680; cursor:pointer}
+    button,select {min-height:2.75rem; padding:.45rem .65rem; color:var(--ink); border:1px solid #738b96; border-radius:.45rem; background:var(--surface); font:inherit}
+    button,select {cursor:pointer}
+    button[aria-pressed="true"], .primary {color:white; background:var(--accent); border-color:var(--accent); font-weight:640}
+    .primary {display:block; margin-top:.85rem; max-width:100%; text-align:left}
+    .primary:hover {background:#004740}
+    :focus-visible {outline:3px solid #984800; outline-offset:3px}
+    fieldset {min-inline-size:0; margin:.8rem 0; border:0; padding:0}
+    legend {font-weight:680; margin-bottom:.45rem; padding:0}
+    .scenarios,.selectors {display:flex; flex-wrap:wrap; gap:.5rem}
+    .selectors label {display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin-right:.6rem}
+    #diagnosis {margin-top:.75rem}
+    .json {margin-top:.9rem}
+    .json-label {margin-top:.65rem; font-size:.86rem; font-weight:680}
+    pre {background:#f1f5f6; padding:.6rem; margin:.25rem 0 0; border-radius:.35rem; overflow:auto; font:.8rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+    @media(max-width:57rem){.layout{grid-template-columns:repeat(2,minmax(0,1fr))}.upload{grid-column:1/-1}.upload dl{max-width:26rem}}
+    @media(max-width:37rem){.layout{grid-template-columns:minmax(0,1fr)}.upload{grid-column:auto}main{padding:1rem}}
+  </style>
+</head>
+<body>
+
+<main>
+  <header>
+    <h1>Trace a missing NetSuite return photo</h1>
+    <p>A worker uploaded a photo for return 12345. Follow the evidence to see where it ended up. This exercise uses a fictional upload and a simulated Model Context Protocol (MCP) tool.</p>
+  </header>
+
+  <section id="guide" aria-labelledby="guide-title">
+    <div role="status" aria-atomic="true">
+      <p class="progress" id="guide-progress">Step 1 of 3</p>
+      <h2 id="guide-title">The photo is missing on return 12345</h2>
+      <p class="instructions" id="guide-copy">The upload log shows that file 42 was linked to return 12346. Open that return in the browser.</p>
+    </div>
+    <button type="button" id="guide-action" class="primary">Open return 12346</button>
+  </section>
+
+  <div class="layout">
+    <section class="upload" aria-labelledby="upload-heading">
+      <h2 id="upload-heading">Upload log</h2>
+      <dl>
+        <dt>Upload ID</dt><dd class="data-value">upload-01</dd>
+        <dt>Mobile status</dt><dd id="mobile-status">Upload complete</dd>
+        <dt>Intended return</dt><dd class="data-value">12345</dd>
+        <dt>Saved file ID</dt><dd class="data-value" id="saved-file">42</dd>
+        <dt>Linked return</dt><dd class="data-value" id="linked-return">12346</dd>
+      </dl>
+    </section>
+    <section aria-labelledby="browser-heading">
+      <h2 id="browser-heading">Browser record</h2>
+      <p class="checked-id">Viewing return <strong id="browser-record" class="data-value">12345</strong></p>
+      <p class="observation" id="browser-status">No attachment listed</p>
+      <figure id="attachment-preview" hidden>
+        <img alt="Illustrated parcel with a dent in one corner" width="240" height="144" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAACQCAIAAAC5w3GfAAACkklEQVR4nO3SPWoVUBSF0UxLMoAUdilTOg2xcxzOIqWFIwjEAZhOwc7OLgEb8ef5Hu/i3WdnwVec8sBeF1+/fJJqutj+gbQwoFUV0KoKaFUFtKoCWlUBraqAVlVAqyqgVRXQqgpoVQW0qgJaVQGtqoBWVUCrKqBVFdCqCmhVBbSqAlpVAa2qgFZVQKsqoFUV0KoKaFUFtKoCWlUBraqAVlVAqyqgVdU80B/fvcrs8/u357TqjdvXV8vbPjrQQAM9pO1wgU4OaKCBBhro1IAGGmiggU4NaKCBBhro1IAGGmiggU4NaKCBBhro1IAGGmiggU4NaKCBBhro1IAGGmiggU4NaKCBBhro1IAGGmiggU4NaKCBBhro1IAGGuhRoL9/e1gb0MkBDTTQQAOdGtBAAz0c9M3Ly6dOPYAeEdBAAw000KkBDTTQQAOdGtBAAw000KkBDTTQQAOdGtBAAw000KkBDTTQw0GfGdDJAQ000EADnRrQQAM9CvR/C+iEgAYaaKCBTg1ooIEGGujUgAYaaKCBTg1ooIEGGujUgAYaaKCBTg1ooIEGGujUgAYaaKCBTg1ooIEGGujUgAYaaKCfB+g31y9+tH10oIFephlooMeD/lkz0EDPBv2LZqCBHgz6d81AAz0V9B81Aw30SNB/0ww00PNAH9AMNNDDQB/WDDTQk0D/UzPQQI8BfYxmoIGeAfpIzUADPQD08ZqBBhpooIEG+jmAvr/7oOS2CwFaK9suBGitbLsQoLWy7UKA1sq2CwFaK9suBGitbLsQoLWy7UKGgZZOCmhVBbSqAlpVAa2qgFZVQKsqoFUV0KoKaFUFtKoCWlUBraqAVlVAqyqgVRXQqgpoVQW0qgJaVQGtqoBWVY+qCAOmzNROMAAAAABJRU5ErkJggg==">
+        <figcaption>damage-test.png · File 42</figcaption>
+      </figure>
+    </section>
+    <section aria-labelledby="tool-heading">
+      <h2 id="tool-heading">MCP lookup</h2>
+      <p class="checked-id">Checking return <strong id="tool-record" class="data-value">12345</strong></p>
+      <p class="observation" id="tool-status">No match</p>
+      <p class="hint" id="tool-evidence">The lookup completed and found no matching attachment.</p>
+    </section>
+  </div>
+
+  <details id="more" class="extra">
+    <summary>More cases and JSON</summary>
+    <fieldset>
+      <legend>Scenario</legend>
+      <div class="scenarios">
+        <button type="button" data-case="captured" aria-pressed="false">Captured only</button>
+        <button type="button" data-case="fileOnly" aria-pressed="false">File saved, link missing</button>
+        <button type="button" data-case="wrongReturn" aria-pressed="true">Wrong return</button>
+        <button type="button" data-case="denied" aria-pressed="false">Tool role denied</button>
+        <button type="button" data-case="correct" aria-pressed="false">Correct return</button>
+      </div>
+    </fieldset>
+    <div class="selectors">
+      <label for="browser-return">Browser return
+        <select id="browser-return">
+          <option value="12345">12345</option>
+          <option value="12346">12346</option>
+        </select>
+      </label>
+      <label for="tool-return">Tool return
+        <select id="tool-return">
+          <option value="12345">12345</option>
+          <option value="12346">12346</option>
+        </select>
+      </label>
+    </div>
+    <p id="diagnosis" class="hint" role="status"></p>
+    <details class="json">
+      <summary>Inspect example JSON-RPC</summary>
+      <p class="json-label" id="request-label">Request</p>
+      <pre id="tool-request" tabindex="0" aria-labelledby="request-label"></pre>
+      <p class="json-label" id="response-label">Response</p>
+      <pre id="tool-response" tabindex="0" aria-labelledby="response-label"></pre>
+    </details>
+  </details>
+  <noscript><p>The initial evidence is shown above. Enable JavaScript to follow the two checks.</p></noscript>
+</main>
+<script>
+  const expectedReturn = 12345;
+  const otherReturn = 12346;
+  const fileId = 42;
+  const fileName = 'damage-test.png';
+
+  const cases = {
+    captured: {
+      mobile: 'Captured', savedFile: null, linkedReturn: null, searchAllowed: true,
+      clue: 'Follow the handoff from the camera callback to the upload request. The log has no server-side file ID.'
+    },
+    fileOnly: {
+      mobile: 'Upload received', savedFile: fileId, linkedReturn: null, searchAllowed: true,
+      clue: 'The file save returned an ID. Inspect the part of the upload handler that creates the link to the return.'
+    },
+    wrongReturn: {
+      mobile: 'Upload complete', savedFile: fileId, linkedReturn: otherReturn, searchAllowed: true,
+      clue: 'The intended return is 12345 and the file is linked to 12346. Set both checks to 12346 to confirm where the attachment ended up. Check where the upload handler got its target return ID.'
+    },
+    denied: {
+      mobile: 'Upload complete', savedFile: fileId, linkedReturn: expectedReturn, searchAllowed: false,
+      clue: 'On return 12345, the reviewer can open the file while the tool returns an access error. Keep the tool result at “could not verify” until the lookup can run with the required access.'
+    },
+    correct: {
+      mobile: 'Upload complete', savedFile: fileId, linkedReturn: expectedReturn, searchAllowed: true,
+      clue: 'On return 12345, open the image in the browser and check the returned IDs in the tool response. Both checks refer to file 42 on the intended return.'
+    }
+  };
+
+  function hasAttachment(state, returnId) {
+    return state.savedFile === fileId && state.linkedReturn === returnId;
+  }
+
+  function exampleLookup(state, returnId) {
+    const request = {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/call',
+      params: {
+        name: 'lookup_return_attachment',
+        arguments: { returnId, fileId }
+      }
+    };
+
+    if (!state.searchAllowed) {
+      return {
+        request,
+        label: 'Could not verify',
+        explanation: 'The tool role lacks access to run this lookup.',
+        result: {
+          isError: true,
+          content: [{ type: 'text', text: 'Attachment lookup access denied.' }]
+        }
+      };
+    }
+
+    const attached = hasAttachment(state, returnId);
+    const evidence = {
+      status: attached ? 'attached' : 'no_match',
+      checked: { returnId, fileId },
+      attachment: attached ? { returnId, fileId, fileName } : null
+    };
+    return {
+      request,
+      label: attached ? 'Attachment verified' : 'No match',
+      explanation: attached ? fileName + ' is linked to return ' + returnId + '.' : 'The lookup completed and found no matching attachment.',
+      result: {
+        isError: false,
+        structuredContent: evidence,
+        content: [{ type: 'text', text: JSON.stringify(evidence) }]
+      }
+    };
+  }
+
+
+  const walkthrough = [
+    {
+      title: 'The photo is missing on return 12345',
+      copy: 'The upload log shows that file 42 was linked to return 12346. Open that return in the browser.',
+      action: 'Open return 12346',
+      browser: expectedReturn,
+      tool: expectedReturn
+    },
+    {
+      title: 'The browser found the photo',
+      copy: 'The tool still says “No match” because it checked 12345. Run the lookup for the return the browser is showing.',
+      action: 'Run lookup for return 12346',
+      browser: otherReturn,
+      tool: expectedReturn
+    },
+    {
+      title: 'Both checks found the photo on the wrong return',
+      copy: 'File 42 is attached to 12346. The upload was meant for 12345. Check how the upload handler chose its target return.',
+      action: 'Restart walkthrough',
+      browser: otherReturn,
+      tool: otherReturn
+    }
+  ];
+  const byId = (id) => document.getElementById(id);
+  const browserReturn = byId('browser-return');
+  const toolReturn = byId('tool-return');
+  const next = byId('guide-action');
+  const buttons = document.querySelectorAll('[data-case]');
+  let selectedCase = 'wrongReturn';
+  let guideStep = 0;
+  let exploring = false;
+
+  function renderEvidence() {
+    const state = cases[selectedCase];
+    const browserId = Number(browserReturn.value);
+    const toolId = Number(toolReturn.value);
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.case === selectedCase));
+    }
+    byId('mobile-status').textContent = state.mobile;
+    byId('saved-file').textContent = state.savedFile ?? 'None';
+    byId('linked-return').textContent = state.linkedReturn ?? 'None';
+    byId('diagnosis').textContent = exploring ? state.clue : 'Select a scenario or change either return to inspect the evidence yourself.';
+
+    const attached = hasAttachment(state, browserId);
+    byId('browser-record').textContent = browserId;
+    byId('browser-status').textContent = attached ? 'Attachment found · file 42' : 'No attachment listed';
+    byId('attachment-preview').hidden = !attached;
+
+    const lookup = exampleLookup(state, toolId);
+    byId('tool-record').textContent = toolId;
+    byId('tool-status').textContent = lookup.label;
+    byId('tool-evidence').textContent = lookup.explanation;
+    byId('tool-request').textContent = JSON.stringify(lookup.request, null, 2);
+    const response = { jsonrpc: '2.0', id: lookup.request.id, result: lookup.result };
+    byId('tool-response').textContent = JSON.stringify(response, null, 2);
+  }
+
+  function renderGuide() {
+    const step = walkthrough[guideStep];
+    byId('guide-progress').textContent = 'Step ' + (guideStep + 1) + ' of ' + walkthrough.length;
+    byId('guide-title').textContent = step.title;
+    byId('guide-copy').textContent = step.copy;
+    next.textContent = step.action;
+    browserReturn.value = String(step.browser);
+    toolReturn.value = String(step.tool);
+    renderEvidence();
+  }
+
+  function renderExploration() {
+    if (!exploring) {
+      exploring = true;
+      byId('guide-progress').textContent = 'Explore';
+      byId('guide-title').textContent = 'Compare the evidence for this case';
+      byId('guide-copy').textContent = 'The panels reflect the scenario and returns you selected.';
+      next.textContent = 'Back to walkthrough';
+    }
+    renderEvidence();
+  }
+
+  next.addEventListener('click', () => {
+    if (exploring || guideStep === walkthrough.length - 1) {
+      exploring = false;
+      selectedCase = 'wrongReturn';
+      guideStep = 0;
+      byId('more').open = false;
+    } else {
+      guideStep++;
+    }
+    renderGuide();
+  });
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      selectedCase = button.dataset.case;
+      browserReturn.value = toolReturn.value = String(expectedReturn);
+      renderExploration();
+    });
+  }
+  browserReturn.addEventListener('change', renderExploration);
+  toolReturn.addEventListener('change', renderExploration);
+  renderGuide();
+</script>
+</body>
+</html>
